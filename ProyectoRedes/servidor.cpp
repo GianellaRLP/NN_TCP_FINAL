@@ -29,21 +29,18 @@ using namespace std;
 #define TAM_CANTIDAD 2
 #define TAM_DIMENSION 3
 
-// Capas ocultas flexibles: el protocolo indica cantidad, filas y columnas.
-// Cada conexion envia un M completo y recibe un P; despues se cierra.
-// Identidad por IP: se requieren tres IP diferentes en cada ronda.
-// Los tres clientes deben entrenar la misma arquitectura y numero de pasos.
-static_assert(sizeof(float) == BYTES_FLOAT && numeric_limits<float>::is_iec559,
-              "Se necesita float32 IEEE 754");
+// Cada conexion envia un M completo y recibe un P despues se cierra
 
-// /// GUARDAR EL RESULTADO DE UN CLIENTE ///
+static_assert(sizeof(float) == BYTES_FLOAT && numeric_limits<float>::is_iec559,"Se necesita float32 IEEE 754");
+
+/// GUARDAR EL RESULTADO DE UN CLIENTE ///
 struct DatosCliente {
     vector<pair<int, int>> dimensiones;
     vector<vector<float>> pesos;
     string error;
 };
 
-// /// RELLENAR LOS CAMPOS NUMERICOS CON CEROS A LA IZQUIERDA ///
+/// RELLENAR LOS CAMPOS NUMERICOS CON CEROS A LA IZQUIERDA ///
 string zeroPad(int number, int size)
 {
     string str = to_string(number);
@@ -52,8 +49,8 @@ string zeroPad(int number, int size)
     return string(size - str.length(), '0') + str;
 }
 
-// /// CONVERTIR LOS PESOS A 4 BYTES BINARIOS POR NUMERO ///
-// Orden de red: big-endian. No se convierte a texto hexadecimal.
+/// CONVERTIR LOS PESOS A 4 BYTES BINARIOS POR NUMERO ///
+// Orden de red: big-endian , no se convierte a texto hexadecimal
 string pesosABinario(const vector<float>& pesos)
 {
     string binario;
@@ -71,10 +68,8 @@ string pesosABinario(const vector<float>& pesos)
     return binario;
 }
 
-// /// ARMAR EL PROTOCOLO A PARTIR DEL VECTOR DE PAIR ///
-// first = bytes exactos del campo; second = contenido del campo.
-// Los numeros ya llegan rellenados mediante zeroPad.
-// No agrega prefijos de longitud adicionales ni relleno '#'.
+/// ARMAR EL PROTOCOLO A PARTIR DEL VECTOR DE PAIR ///
+// first = bytes exactos del campo, second = contenido del campo
 string armarProtocolos(char tipo, const vector<pair<int, string>>& datos)
 {
     string protocolo;
@@ -88,8 +83,7 @@ string armarProtocolos(char tipo, const vector<pair<int, string>>& datos)
     return protocolo;
 }
 
-// /// ENVIAR TODO EL PROTOCOLO POR TCP ///
-// send puede enviar solo una parte; continuamos desde donde quedo.
+/// ENVIAR TODO EL PROTOCOLO POR TCP ///
 void enviarTodo(int socketCli, const string& protocolo)
 {
     size_t enviados = 0;
@@ -104,8 +98,7 @@ void enviarTodo(int socketCli, const string& protocolo)
     }
 }
 
-// /// ESPERAR Y RECIBIR TODA LA RESPUESTA TCP ///
-// No supone que una llamada a recv entregue el mensaje completo.
+/// ESPERAR Y RECIBIR TODA LA RESPUESTA TCP ///
 void recibirTodo(int socketCli, char* buffer, size_t cantidad)
 {
     size_t recibidos = 0;
@@ -119,11 +112,9 @@ void recibirTodo(int socketCli, char* buffer, size_t cantidad)
     }
 }
 
-// /// SEPARAR LA RESPUESTA SEGUN LOS TAMANOS CONOCIDOS ///
-// Aqui tamanos contiene los bytes de cada campo, no de un prefijo.
-vector<pair<int, string>> leerProtocolo(const vector<int>& tamanos,
-                                      const string& buff)
-{
+/// SEPARAR LA RESPUESTA SEGUN LOS TAMANOS CONOCIDOS ///
+
+vector<pair<int, string>> leerProtocolo(const vector<int>& tamanos,const string& buff){
     vector<pair<int, string>> data;
     if (buff.empty())
         throw runtime_error("Respuesta vacia");
@@ -141,7 +132,7 @@ vector<pair<int, string>> leerProtocolo(const vector<int>& tamanos,
     return data;
 }
 
-// /// RECONSTRUIR LOS FLOATS DE UNA CAPA ///
+/// RECONSTRUIR LOS FLOATS DE UNA CAPA ///
 vector<float> binarioAPesos(const string& binario)
 {
     if (binario.size() % BYTES_FLOAT != 0)
@@ -161,7 +152,7 @@ vector<float> binarioAPesos(const string& binario)
 
 //////////////////////////////////////////////////////////////////////////////
 
-// /// LEER UN CAMPO DE TEXTO O BINARIO COMPLETO ///
+/// LEER UN CAMPO DE TEXTO O BINARIO COMPLETO ///
 string leerCampo(int socketCli, size_t cantidad)
 {
     string campo(cantidad, '\0');
@@ -169,7 +160,7 @@ string leerCampo(int socketCli, size_t cantidad)
     return campo;
 }
 
-// /// INTERPRETAR LOS CAMPOS NUMERICOS DE LA CABECERA ///
+/// INTERPRETAR LOS CAMPOS NUMERICOS DE LA CABECERA ///
 int leerNumero(const string& campo)
 {
     if (campo.empty() || campo.find_first_not_of("0123456789") != string::npos)
@@ -180,9 +171,7 @@ int leerNumero(const string& campo)
     return numero;
 }
 
-// /// UN THREAD RECIBE UN PROTOCOLO COMPLETO DE UN CLIENTE ///
-// Cada hilo escribe en SU DatosCliente, sin modificar los de otros hilos.
-// main espera con join antes de consultar esos datos.
+/// UN THREAD RECIBE UN PROTOCOLO COMPLETO DE UN CLIENTE ///
 void ThreadReadClient(int socketCli, DatosCliente& cliente)
 {
     try {
@@ -313,9 +302,6 @@ int main()
 
             //Diferentes dispositivos
             //string ip = textoIP;
-
-
-
             // Un solo dispositivo
             string ip = string(textoIP) + ":" + to_string(ntohs(direccion.sin_port));
 
