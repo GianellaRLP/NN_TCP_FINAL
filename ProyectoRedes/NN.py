@@ -5,6 +5,12 @@ import numpy as np
 import pandas as pd
 from connect import enviar_matriz_pesos
 
+# REDES Y COMUNICACIONES 2026-2
+# Integrantes:
+#- RETAMOZO VASQUEZ, SANTIAGO SEBASTIAN
+#- ROSAS LIPA, GIANELLA ARIANA 
+#- SALAS RAMOS, RODRIGO EMANUEL SANTIAGO
+
 neuronas = [8, 777, 333, 100, 50, 2]
 
 #################################################################################################
